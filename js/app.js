@@ -454,16 +454,45 @@
     const cats = ["All", ...getCategories()];
     const selCount = state.selectedIds.size;
     const isTable = state.settings.viewMode === "table";
+    const hasFilters = Boolean(
+      state.search.trim() ||
+      state.categoryFilter !== "All" ||
+      state.conditionFilter !== "All" ||
+      state.tagFilter !== "All"
+    );
+    const allVisibleSelected = filtered.length > 0 && filtered.every((i) => state.selectedIds.has(i.id));
 
     el.innerHTML = `
       <div class="inv-toolbar">
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-          <input class="input search-input" id="invSearch" type="search" placeholder="Search brand, model, serial no., tag, room..." value="${esc(state.search)}" />
+        <div class="inv-search-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input class="input search-input" id="invSearch" type="search" placeholder="Search brand, model, serial, room..." value="${esc(state.search)}" aria-label="Search equipment" />
+          </div>
+          <div class="inv-view-toggle" role="group" aria-label="View layout">
+            <button class="inv-view-btn ${!isTable ? "active" : ""}" data-viewmode="grid" type="button" aria-label="Card view" title="Card view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+            </button>
+            <button class="inv-view-btn ${isTable ? "active" : ""}" data-viewmode="table" type="button" aria-label="Table view" title="Table view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v3H3V5zm0 5.5h18v3H3v-3zM3 16h18v3H3v-3z"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="inv-controls-row">
+
+        <div class="inv-filter-grid">
           <select class="select select-sm" id="invCategory" aria-label="Filter by category">
             ${cats.map((c) => `<option value="${esc(c)}" ${state.categoryFilter === c ? "selected" : ""}>${esc(c === "All" ? "All categories" : c)}</option>`).join("")}
+          </select>
+          <select class="select select-sm" id="invCondition" aria-label="Filter by condition">
+            <option value="All" ${state.conditionFilter === "All" ? "selected" : ""}>Any condition</option>
+            <option value="Good" ${state.conditionFilter === "Good" ? "selected" : ""}>Good</option>
+            <option value="Fair" ${state.conditionFilter === "Fair" ? "selected" : ""}>Fair</option>
+            <option value="Flagged" ${state.conditionFilter === "Flagged" ? "selected" : ""}>Needs attention</option>
+          </select>
+          <select class="select select-sm" id="invTagFilter" aria-label="Filter by tag status">
+            <option value="All" ${state.tagFilter === "All" ? "selected" : ""}>Any tag status</option>
+            <option value="Unprinted" ${state.tagFilter === "Unprinted" ? "selected" : ""}>No sticker</option>
+            <option value="Printed" ${state.tagFilter === "Printed" ? "selected" : ""}>Tag printed</option>
           </select>
           <select class="select select-sm" id="invSort" aria-label="Sort equipment">
             <option value="updated-desc" ${state.sortBy === "updated-desc" ? "selected" : ""}>Recently updated</option>
@@ -474,25 +503,7 @@
             <option value="date-desc" ${state.sortBy === "date-desc" ? "selected" : ""}>Purchase date (new)</option>
             <option value="date-asc" ${state.sortBy === "date-asc" ? "selected" : ""}>Purchase date (old)</option>
           </select>
-          <div class="seg-group" role="group" aria-label="View layout">
-            <button class="seg-btn ${!isTable ? "active" : ""}" data-viewmode="grid" type="button">Cards</button>
-            <button class="seg-btn ${isTable ? "active" : ""}" data-viewmode="table" type="button">Table</button>
-          </div>
         </div>
-      </div>
-
-      <div class="chips-row">
-        ${["All", "Good", "Fair", "Flagged"].map((c) => `
-          <button class="chip ${state.conditionFilter === c ? "active" : ""}" data-cond="${esc(c)}" type="button">
-            ${esc(c === "Flagged" ? "Needs attention" : c)}
-          </button>
-        `).join("")}
-        ${["All", "Unprinted", "Printed"].map((t) => `
-          <button class="chip ${state.tagFilter === t ? "active" : ""}" data-tagf="${esc(t)}" type="button">
-            ${esc(t === "All" ? "Any tag status" : t === "Unprinted" ? "No sticker" : "Tag printed")}
-          </button>
-        `).join("")}
-        <button class="chip" id="invSelectAllBtn" type="button">${filtered.length && filtered.every((i) => state.selectedIds.has(i.id)) ? "Unselect visible" : "Select visible"}</button>
       </div>
 
       ${selCount ? `
@@ -508,11 +519,12 @@
       ` : ""}
 
       <div class="inv-summary-row">
-        <span style="font-size:0.8125rem;color:var(--ink-muted)">Showing <strong>${filtered.length}</strong> of <strong>${state.items.length}</strong> items</span>
-        <div class="inv-summary-actions">
-          <button class="btn btn-ghost btn-sm" id="invExportFiltered" type="button">Export Excel</button>
-          <button class="btn btn-primary btn-sm" id="invAddBtn" type="button">Add equipment</button>
+        <div class="inv-summary-left">
+          <span><strong>${filtered.length}</strong> of <strong>${state.items.length}</strong> items</span>
+          ${filtered.length ? `<button class="link-btn" id="invSelectAllBtn" type="button">${allVisibleSelected ? "Unselect all" : "Select all"}</button>` : ""}
+          ${hasFilters ? `<button class="link-btn" id="invClearFiltersBtn" type="button" style="color:var(--ink-secondary)">Clear filters</button>` : ""}
         </div>
+        <button class="btn btn-ghost btn-sm" id="invExportFiltered" type="button" ${filtered.length ? "" : "disabled"}>Export Excel</button>
       </div>
 
       ${
@@ -523,7 +535,7 @@
               <p>${state.items.length ? "Try clearing your search or filter selections." : "Add your first item to create a record and printable QR tag."}</p>
               <div class="empty-actions">
                 ${state.items.length
-                  ? `<button class="btn btn-ghost" id="invResetFilters" type="button">Reset filters</button>`
+                  ? `<button class="btn btn-ghost" id="invResetFilters" type="button">Clear filters</button>`
                   : `<button class="btn btn-primary" id="invEmptyAdd" type="button">Add equipment</button>`}
               </div>
             </div>`
@@ -551,6 +563,16 @@
       SFX.tap();
       renderInventory();
     };
+    el.querySelector("#invCondition").onchange = (e) => {
+      state.conditionFilter = e.target.value;
+      SFX.tap();
+      renderInventory();
+    };
+    el.querySelector("#invTagFilter").onchange = (e) => {
+      state.tagFilter = e.target.value;
+      SFX.tap();
+      renderInventory();
+    };
     el.querySelector("#invSort").onchange = (e) => {
       state.sortBy = e.target.value;
       SFX.tap();
@@ -564,42 +586,32 @@
         renderInventory();
       };
     });
-    el.querySelectorAll("[data-cond]").forEach((btn) => {
-      btn.onclick = () => {
-        state.conditionFilter = btn.dataset.cond;
+
+    const selectAllBtn = el.querySelector("#invSelectAllBtn");
+    if (selectAllBtn) {
+      selectAllBtn.onclick = () => {
+        if (allVisibleSelected) filtered.forEach((i) => state.selectedIds.delete(i.id));
+        else filtered.forEach((i) => state.selectedIds.add(i.id));
         SFX.tap();
-        renderInventory();
-      };
-    });
-    el.querySelectorAll("[data-tagf]").forEach((btn) => {
-      btn.onclick = () => {
-        state.tagFilter = btn.dataset.tagf;
-        SFX.tap();
-        renderInventory();
-      };
-    });
-
-    el.querySelector("#invSelectAllBtn").onclick = () => {
-      const allSelected = filtered.length && filtered.every((i) => state.selectedIds.has(i.id));
-      if (allSelected) filtered.forEach((i) => state.selectedIds.delete(i.id));
-      else filtered.forEach((i) => state.selectedIds.add(i.id));
-      SFX.tap();
-      renderInventory();
-    };
-
-    el.querySelector("#invAddBtn").onclick = () => openItemForm();
-    el.querySelector("#invExportFiltered").onclick = () => handleExportExcel(filtered, "Filtered");
-
-    const resetBtn = el.querySelector("#invResetFilters");
-    if (resetBtn) {
-      resetBtn.onclick = () => {
-        state.search = "";
-        state.categoryFilter = "All";
-        state.conditionFilter = "All";
-        state.tagFilter = "All";
         renderInventory();
       };
     }
+
+    const clearFilters = () => {
+      state.search = "";
+      state.categoryFilter = "All";
+      state.conditionFilter = "All";
+      state.tagFilter = "All";
+      SFX.tap();
+      renderInventory();
+    };
+    const clearTopBtn = el.querySelector("#invClearFiltersBtn");
+    if (clearTopBtn) clearTopBtn.onclick = clearFilters;
+    const resetBtn = el.querySelector("#invResetFilters");
+    if (resetBtn) resetBtn.onclick = clearFilters;
+
+    el.querySelector("#invExportFiltered").onclick = () => handleExportExcel(filtered, "Filtered");
+
     const emptyAdd = el.querySelector("#invEmptyAdd");
     if (emptyAdd) emptyAdd.onclick = () => openItemForm();
 
@@ -1534,7 +1546,7 @@
         </div>
 
         <div style="margin-top:6px;padding:12px;border-radius:var(--radius-control);background:var(--surface-subtle);border:1px solid var(--border);font-size:0.8125rem;color:var(--ink-secondary)">
-          <strong style="color:var(--ink)">EquipTag QR v1.3</strong> — Offline school inventory ledger<br/>
+          <strong style="color:var(--ink)">EquipTag QR v1.4</strong> — Offline school inventory ledger<br/>
           All equipment records, photos, QR tags, scanning, and Excel exports stay locally on this device. Export an Excel or JSON backup periodically for safekeeping.<br/>
           <span style="display:block;margin-top:6px;color:var(--ink-muted)">Developed by Robotics and Innovations-Oriented Nexus</span>
         </div>

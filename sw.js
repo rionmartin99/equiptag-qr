@@ -5,7 +5,7 @@
  * - cache: "reload" during install precaching so version bumps grab fresh bytes
  */
 
-const CACHE_NAME = "equiptag-pwa-v4";
+const CACHE_NAME = "equiptag-pwa-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
