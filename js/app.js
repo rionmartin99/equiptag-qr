@@ -48,12 +48,14 @@
   SFX.setEnabled(state.settings.sfxEnabled !== false);
 
   const VIEW_TITLES = {
-    home: "Dashboard",
-    inventory: "Equipment Inventory",
-    scan: "QR Scanner",
-    tags: "QR Tag Printer",
-    reports: "Reports & Excel Export"
+    home: "Overview",
+    inventory: "Inventory",
+    scan: "Scan QR",
+    tags: "Print tags",
+    reports: "Reports"
   };
+
+  const ICON_PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
 
   function conditionBadgeClass(cond) {
     if (cond === "Good") return "badge-good";
@@ -211,106 +213,152 @@
     const sym = state.settings.currencySymbol || "₱";
 
     el.innerHTML = `
-      <div class="hero-card">
+      <div class="page-intro">
         <div>
-          <h2 class="hero-title">${esc(state.settings.schoolName || "School Property Office")}</h2>
-          <p class="hero-sub">Track every piece of school equipment offline, print crisp QR inventory stickers, scan tags with your tablet camera, and export formatted Microsoft Excel reports anytime.</p>
+          <h2>${esc(state.settings.schoolName || "School Property Office")}</h2>
+          <p>Offline equipment ledger with printable QR labels, camera scanning, and Excel reporting.</p>
         </div>
-        <div class="hero-actions">
-          <button class="btn btn-gold" id="heroAddBtn" type="button">+ Add Equipment</button>
-          <button class="btn btn-violet" id="heroScanBtn" type="button">Scan QR Tag</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card" style="--kpi-accent:#8c4bff">
-          <div class="kpi-label">Total Items</div>
-          <div class="kpi-value">${totalItems}</div>
-          <div class="kpi-note">${new Set(list.map((i) => i.category || "General")).size} categories tracked</div>
-        </div>
-        <div class="kpi-card" style="--kpi-accent:#2ee891">
-          <div class="kpi-label">Total Value</div>
-          <div class="kpi-value">${esc(formatMoney(totalValue, sym))}</div>
-          <div class="kpi-note">${esc(state.settings.currency || "PHP")} estimated cost</div>
-        </div>
-        <div class="kpi-card" style="--kpi-accent:#ffd343">
-          <div class="kpi-label">Tags Printed</div>
-          <div class="kpi-value">${printedCount} / ${totalItems}</div>
-          <div class="kpi-note">${unprintedCount} waiting for sticker</div>
-        </div>
-        <div class="kpi-card" style="--kpi-accent:${flaggedCount ? "#ff6b86" : "#38bdf8"}">
-          <div class="kpi-label">Needs Attention</div>
-          <div class="kpi-value">${flaggedCount}</div>
-          <div class="kpi-note">Repair, disposal, or missing</div>
+        <div class="page-intro-actions">
+          <button class="btn btn-primary" id="heroAddBtn" type="button">Add equipment</button>
+          <button class="btn btn-ghost" id="heroScanBtn" type="button">Scan QR</button>
         </div>
       </div>
 
-      <div class="quick-grid">
-        <button class="quick-card" id="qaAdd" type="button">
-          <div class="quick-icon" style="background:rgba(255,211,67,.16);color:#ffd343">
-            <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
-          </div>
-          <div>
-            <div class="quick-label">Add Equipment</div>
-            <div class="quick-desc">Auto-generates QR tag</div>
-          </div>
-        </button>
-        <button class="quick-card" id="qaScan" type="button">
-          <div class="quick-icon" style="background:rgba(140,75,255,.22);color:#c7a8ff">
-            <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3v2H6v2H4zm12-4h3a1 1 0 0 1 1 1v3h-2V6h-2V4zM6 16v2h2v2H5a1 1 0 0 1-1-1v-3h2zm14 0v3a1 1 0 0 1-1 1h-3v-2h2v-2h2zM4 11h16v2H4z"/></svg>
-          </div>
-          <div>
-            <div class="quick-label">Scan QR</div>
-            <div class="quick-desc">Instant item lookup</div>
-          </div>
-        </button>
-        <button class="quick-card" id="qaTags" type="button">
-          <div class="quick-icon" style="background:rgba(56,189,248,.18);color:#38bdf8">
-            <svg viewBox="0 0 24 24"><path d="M19 8h-1V3H6v5H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zM8 5h8v3H8V5zm8 14H8v-4h8v4zm2-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
-          </div>
-          <div>
-            <div class="quick-label">Print Tags</div>
-            <div class="quick-desc">${unprintedCount} pending stickers</div>
-          </div>
-        </button>
-        <button class="quick-card" id="qaExport" type="button">
-          <div class="quick-icon" style="background:rgba(46,232,145,.16);color:#2ee891">
-            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 15l-2.5-3.2L10 17H8l3.5-4.5L8.3 8.5h2l2.2 3 2.2-3h2l-3.2 4 3.5 4.5H15zM13 9V3.5L18.5 9H13z"/></svg>
-          </div>
-          <div>
-            <div class="quick-label">Export Excel</div>
-            <div class="quick-desc">Download .xlsx report</div>
-          </div>
-        </button>
+      <div class="stat-strip" role="region" aria-label="Inventory summary">
+        <div class="stat-cell">
+          <div class="stat-label">Total items</div>
+          <div class="stat-value">${totalItems}</div>
+          <div class="stat-note">${totalItems ? `${new Set(list.map((i) => i.category || "General")).size} categories` : "No records yet"}</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Total value</div>
+          <div class="stat-value">${esc(formatMoney(totalValue, sym))}</div>
+          <div class="stat-note">${esc(state.settings.currency || "PHP")} recorded cost</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Tags printed</div>
+          <div class="stat-value">${printedCount}<span style="color:var(--ink-muted);font-weight:500"> / ${totalItems}</span></div>
+          <div class="stat-note">${unprintedCount ? `${unprintedCount} pending sticker${unprintedCount === 1 ? "" : "s"}` : totalItems ? "All items labeled" : "None pending"}</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Needs attention</div>
+          <div class="stat-value ${flaggedCount ? "is-warn" : ""}">${flaggedCount}</div>
+          <div class="stat-note">Repair, disposal, or missing</div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Recent Equipment</h3>
-            <p class="card-sub">Tap any item to view its details, print tag, or edit</p>
+      <div class="home-split">
+        <div class="panel-flush">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Recent equipment</h3>
+              <p class="panel-sub">Select a row to view details, print its label, or edit</p>
+            </div>
+            ${totalItems ? `<button class="btn btn-ghost btn-sm" id="homeViewAllBtn" type="button">View all (${totalItems})</button>` : ""}
           </div>
-          ${totalItems ? `<button class="btn btn-ghost btn-sm" id="homeViewAllBtn" type="button">View All (${totalItems})</button>` : ""}
-        </div>
-        ${
-          recent.length
-            ? `<div class="equip-grid">${recent.map((it) => renderEquipCardHtml(it, false)).join("")}</div>`
-            : `
-              <div class="empty-state">
-                <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-4 10H8v-2h8v2zm2-4H8v-2h10v2z"/></svg>
-                <h3>No equipment saved yet</h3>
-                <p>Add your first school item or load 6 realistic sample records to test QR sticker printing, scanning, and Excel exports right away.</p>
-                <div class="empty-actions">
-                  <button class="btn btn-gold" id="emptyAddBtn" type="button">+ Add First Item</button>
-                  <button class="btn btn-ghost" id="emptyDemoBtn" type="button">Load Sample Data</button>
+          ${
+            recent.length
+              ? `
+                <div class="table-wrap" style="border:none;border-radius:0">
+                  <table class="data-table" style="min-width:520px">
+                    <thead>
+                      <tr>
+                        <th>Asset tag</th>
+                        <th>Equipment</th>
+                        <th>Location</th>
+                        <th class="num-col">Price</th>
+                        <th>Condition</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${recent.map((it) => `
+                        <tr data-act="detail" data-id="${esc(it.id)}" style="cursor:pointer">
+                          <td class="mono" style="color:var(--accent-ink);font-weight:600;white-space:nowrap">${esc(it.assetTag)}</td>
+                          <td>
+                            <div style="font-weight:600">${esc([it.brand, it.model].filter(Boolean).join(" ") || "Equipment")}</div>
+                            <div class="mono" style="font-size:0.75rem;color:var(--ink-muted)">${esc(it.serialNumber || "No serial")}</div>
+                          </td>
+                          <td style="color:var(--ink-secondary)">${esc(it.location || "—")}</td>
+                          <td class="num-col" style="font-weight:600;white-space:nowrap">${esc(formatMoney(it.price, sym))}</td>
+                          <td><span class="badge ${conditionBadgeClass(it.condition)}">${esc(it.condition)}</span></td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-            `
-        }
+              `
+              : `
+                <div class="empty-state" style="border:none;border-radius:0">
+                  <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-4 10H8v-2h8v2zm2-4H8v-2h10v2z"/></svg>
+                  <h3>No equipment recorded yet</h3>
+                  <p>Add your first school item or load 6 sample records to try QR printing, scanning, and Excel export.</p>
+                  <div class="empty-actions">
+                    <button class="btn btn-primary" id="emptyAddBtn" type="button">Add first item</button>
+                    <button class="btn btn-ghost" id="emptyDemoBtn" type="button">Load sample data</button>
+                  </div>
+                </div>
+              `
+          }
+        </div>
+
+        <div class="panel-flush">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Next actions</h3>
+              <p class="panel-sub">Common property office tasks</p>
+            </div>
+          </div>
+          <div class="action-list">
+            <button class="action-row" id="qaTags" type="button">
+              <span class="action-row-left">
+                <span class="action-row-icon ${unprintedCount ? "tone-warn" : "tone-accent"}">
+                  <svg viewBox="0 0 24 24"><path d="M19 8h-1V3H6v5H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zM8 5h8v3H8V5zm8 14H8v-4h8v4z"/></svg>
+                </span>
+                <span>
+                  <span class="action-row-title" style="display:block">Print QR sticker sheet</span>
+                  <span class="action-row-sub">${unprintedCount ? `${unprintedCount} item${unprintedCount === 1 ? "" : "s"} waiting for a label` : "Reprint existing labels anytime"}</span>
+                </span>
+              </span>
+            </button>
+            <button class="action-row" id="qaScan" type="button">
+              <span class="action-row-left">
+                <span class="action-row-icon tone-accent">
+                  <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3v2H6v2H4zm12-4h3a1 1 0 0 1 1 1v3h-2V6h-2V4zM6 16v2h2v2H5a1 1 0 0 1-1-1v-3h2zm14 0v3a1 1 0 0 1-1 1h-3v-2h2v-2h2zM4 11h16v2H4z"/></svg>
+                </span>
+                <span>
+                  <span class="action-row-title" style="display:block">Scan equipment QR</span>
+                  <span class="action-row-sub">Camera, photo upload, or manual ID</span>
+                </span>
+              </span>
+            </button>
+            <button class="action-row" id="qaExport" type="button">
+              <span class="action-row-left">
+                <span class="action-row-icon">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 15l-2.5-3.2L10 17H8l3.5-4.5L8.3 8.5h2l2.2 3 2.2-3h2l-3.2 4 3.5 4.5H15zM13 9V3.5L18.5 9H13z"/></svg>
+                </span>
+                <span>
+                  <span class="action-row-title" style="display:block">Export Excel report (.xlsx)</span>
+                  <span class="action-row-sub">Two-sheet workbook with totals formula</span>
+                </span>
+              </span>
+            </button>
+            <button class="action-row" id="qaAdd" type="button">
+              <span class="action-row-left">
+                <span class="action-row-icon">
+                  <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+                </span>
+                <span>
+                  <span class="action-row-title" style="display:block">Register new equipment</span>
+                  <span class="action-row-sub">Auto-assigns next asset tag number</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="attribution-note">
-        EquipTag QR · Offline Tablet Inventory System · Developed by Robotics and Innovations-Oriented Nexus
+        EquipTag QR · Developed by Robotics and Innovations-Oriented Nexus
       </div>
     `;
 
@@ -356,7 +404,7 @@
         <div class="equip-meta">
           <span class="equip-price">${esc(formatMoney(item.price, state.settings.currencySymbol))}</span>
           <span>${esc(formatDate(item.dateOfPurchase))}</span>
-          ${item.location ? `<span>📍 ${esc(item.location)}</span>` : ""}
+          ${item.location ? `<span class="equip-meta-item">${ICON_PIN}${esc(item.location)}</span>` : ""}
           <span>${esc(item.category || "General")}</span>
         </div>
         <div class="equip-actions">
@@ -458,7 +506,7 @@
       ` : ""}
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-        <span style="font-size:12.5px;color:var(--text-muted)">Showing <strong>${filtered.length}</strong> of <strong>${state.items.length}</strong> items</span>
+        <span style="font-size:0.8125rem;color:var(--ink-muted)">Showing <strong>${filtered.length}</strong> of <strong>${state.items.length}</strong> items</span>
         <div style="display:flex;gap:8px">
           <button class="btn btn-ghost btn-sm" id="invExportFiltered" type="button">Export Excel</button>
           <button class="btn btn-gold btn-sm" id="invAddBtn" type="button">+ Add Equipment</button>
@@ -586,11 +634,11 @@
           <thead>
             <tr>
               <th style="width:36px"></th>
-              <th>Asset Tag</th>
-              <th>Brand / Model</th>
-              <th>Serial No.</th>
+              <th>Asset tag</th>
+              <th>Brand and model</th>
+              <th>Serial no.</th>
               <th>Purchased</th>
-              <th>Price</th>
+              <th class="num-col">Price</th>
               <th>Location</th>
               <th>Condition</th>
               <th>Actions</th>
@@ -602,11 +650,11 @@
               return `
                 <tr class="${sel ? "selected" : ""}">
                   <td><input type="checkbox" class="equip-check" data-check="${esc(it.id)}" ${sel ? "checked" : ""} aria-label="Select ${esc(it.assetTag)}" /></td>
-                  <td class="mono" style="color:var(--gold);font-weight:800;cursor:pointer" data-act="detail" data-id="${esc(it.id)}">${esc(it.assetTag)}</td>
-                  <td style="font-weight:700;cursor:pointer" data-act="detail" data-id="${esc(it.id)}">${esc([it.brand, it.model].filter(Boolean).join(" ") || "—")}</td>
-                  <td class="mono" style="color:var(--text-muted)">${esc(it.serialNumber || "—")}</td>
+                  <td class="mono" style="color:var(--accent-ink);font-weight:700;cursor:pointer" data-act="detail" data-id="${esc(it.id)}">${esc(it.assetTag)}</td>
+                  <td style="font-weight:600;cursor:pointer" data-act="detail" data-id="${esc(it.id)}">${esc([it.brand, it.model].filter(Boolean).join(" ") || "—")}</td>
+                  <td class="mono" style="color:var(--ink-muted)">${esc(it.serialNumber || "—")}</td>
                   <td style="white-space:nowrap">${esc(formatDate(it.dateOfPurchase))}</td>
-                  <td style="font-weight:800;white-space:nowrap">${esc(formatMoney(it.price, state.settings.currencySymbol))}</td>
+                  <td class="num-col" style="font-weight:700;white-space:nowrap">${esc(formatMoney(it.price, state.settings.currencySymbol))}</td>
                   <td>${esc(it.location || "—")}</td>
                   <td><span class="badge ${conditionBadgeClass(it.condition)}">${esc(it.condition)}</span></td>
                   <td>
@@ -754,19 +802,20 @@
       }
       if (host) {
         host.innerHTML = `
-          <div style="border:1px solid rgba(46,232,145,.5);background:rgba(46,232,145,.08);border-radius:14px;padding:14px">
+          <div style="border:1px solid #b8dcd4;background:var(--ok-soft);border-radius:var(--radius-control);padding:14px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span class="badge badge-good">Match Found</span>
-              <span class="mono" style="color:var(--gold);font-weight:800">${esc(hit.assetTag)}</span>
+              <span class="badge badge-good">Match found</span>
+              <span class="mono" style="color:var(--accent-ink);font-weight:700">${esc(hit.assetTag)}</span>
             </div>
-            <div style="font-size:16px;font-weight:900;margin-bottom:4px">${esc([hit.brand, hit.model].filter(Boolean).join(" ") || "Equipment")}</div>
-            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">
-              S/N: ${esc(hit.serialNumber || "—")} · ${esc(formatMoney(hit.price, state.settings.currencySymbol))} · ${esc(formatDate(hit.dateOfPurchase))}
+            <div style="font-size:1rem;font-weight:700;margin-bottom:4px;color:var(--ink)">${esc([hit.brand, hit.model].filter(Boolean).join(" ") || "Equipment")}</div>
+            <div style="font-size:0.8125rem;color:var(--ink-secondary);margin-bottom:12px">
+              Serial: ${esc(hit.serialNumber || "—")}<br/>
+              ${esc(formatMoney(hit.price, state.settings.currencySymbol))} · Purchased ${esc(formatDate(hit.dateOfPurchase))}
               ${hit.location ? `<br/>Location: ${esc(hit.location)}` : ""}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-mint btn-sm" id="scanOpenDetail" type="button">Full Details</button>
-              <button class="btn btn-gold btn-sm" id="scanMarkChecked" type="button">Mark Checked</button>
+              <button class="btn btn-primary btn-sm" id="scanOpenDetail" type="button">View details</button>
+              <button class="btn btn-ghost btn-sm" id="scanMarkChecked" type="button">Mark checked</button>
               <button class="btn btn-ghost btn-sm" id="scanEditBtn" type="button">Edit</button>
             </div>
           </div>
@@ -788,11 +837,11 @@
       const parsed = DB.parseQrPayload(raw);
       if (host) {
         host.innerHTML = `
-          <div style="border:1px solid rgba(255,107,134,.45);background:rgba(255,107,134,.08);border-radius:14px;padding:14px">
-            <span class="badge badge-bad" style="margin-bottom:8px">Not Found</span>
-            <div style="font-size:14px;font-weight:800;margin-bottom:4px">No equipment matches:</div>
-            <div class="mono" style="font-size:12.5px;color:var(--gold);word-break:break-all;margin-bottom:10px">${esc(parsed.raw)}</div>
-            <button class="btn btn-gold btn-sm" id="scanCreateFromTag" type="button">+ Register New Item with This Tag</button>
+          <div style="border:1px solid #f1c6c6;background:var(--danger-soft);border-radius:var(--radius-control);padding:14px">
+            <span class="badge badge-bad" style="margin-bottom:8px">Not found</span>
+            <div style="font-size:0.875rem;font-weight:700;margin-bottom:4px;color:var(--ink)">No equipment matches:</div>
+            <div class="mono" style="font-size:0.8125px;color:var(--danger);word-break:break-all;margin-bottom:10px">${esc(parsed.raw)}</div>
+            <button class="btn btn-primary btn-sm" id="scanCreateFromTag" type="button">Register item with this tag</button>
           </div>
         `;
         host.querySelector("#scanCreateFromTag").onclick = () => {
@@ -869,9 +918,9 @@
             ["dateOfPurchase", "Purchase Date"],
             ["price", "Price"]
           ].map(([key, label]) => `
-            <label class="checkbox-row" style="background:rgba(255,255,255,.05);padding:5px 10px;border-radius:999px;border:1px solid var(--border-subtle)">
+            <label class="checkbox-row" style="background:var(--surface-subtle);padding:5px 10px;border-radius:999px;border:1px solid var(--border)">
               <input type="checkbox" data-tagfield="${key}" ${f[key] ? "checked" : ""} />
-              <span style="font-size:12px">${label}</span>
+              <span style="font-size:0.78125rem">${label}</span>
             </label>
           `).join("")}
         </div>
@@ -980,7 +1029,7 @@
       if (unprinted.length) {
         openSheet(
           "Mark Stickers as Printed?",
-          `<p style="margin:0;color:var(--text-muted)">Did the <strong>${items.length}</strong> QR sticker(s) print successfully? Marking <strong>${unprinted.length}</strong> pending item(s) as printed helps you track which equipment still needs a label.</p>`,
+          `<p style="margin:0;color:var(--ink-secondary)">Did the <strong>${items.length}</strong> QR sticker(s) print successfully? Marking <strong>${unprinted.length}</strong> pending item(s) as printed helps you track which equipment still needs a label.</p>`,
           `
             <button class="btn btn-ghost" type="button" data-close>Not Yet</button>
             <button class="btn btn-mint" id="confirmPrintedBtn" type="button">Yes, Mark Printed</button>
@@ -1007,18 +1056,16 @@
   function renderReports() {
     const el = document.getElementById("view-reports");
     const slices = AN.groupItems(state.items, state.chartMode, state.chartMetric);
-    const totalWeight = slices.reduce((s, d) => s + d.weight, 0);
     if (state.selectedSlice >= slices.length) state.selectedSlice = -1;
-    const activeSlice = state.selectedSlice >= 0 ? slices[state.selectedSlice] : null;
     const tips = AN.buildInventoryTips(state.items, state.settings);
 
     el.innerHTML = `
       <div class="reports-grid">
-        <div class="card">
+        <div class="panel">
           <div class="card-header">
             <div>
-              <h3 class="card-title">3D Inventory Breakdown</h3>
-              <p class="card-sub">Tap any slice or legend item to highlight details</p>
+              <h3 class="card-title">Inventory breakdown</h3>
+              <p class="card-sub">Select any row or segment to inspect its share</p>
             </div>
             <div class="seg-group">
               <button class="seg-btn ${state.chartMetric === "count" ? "active" : ""}" data-metric="count" type="button">Count</button>
@@ -1026,86 +1073,65 @@
             </div>
           </div>
 
-          <div class="chips-row" style="justify-content:center">
+          <div class="chips-row">
             ${[
-              ["category", "By Category"],
-              ["condition", "By Condition"],
-              ["location", "By Location"]
+              ["category", "Category"],
+              ["condition", "Condition"],
+              ["location", "Location"]
             ].map(([m, label]) => `
               <button class="chip ${state.chartMode === m ? "active" : ""}" data-cmode="${m}" type="button">${label}</button>
             `).join("")}
           </div>
 
-          <div class="pie3d-wrap" id="pieHost">
-            ${AN.build3DPieSVG(slices, state.selectedSlice, "eqpie")}
-            <div class="pie-detail">
-              ${
-                activeSlice
-                  ? `<strong>${esc(activeSlice.label)}</strong> · ${activeSlice.count} item${activeSlice.count === 1 ? "" : "s"} · ${esc(formatMoney(activeSlice.value, state.settings.currencySymbol))} (${((activeSlice.weight / Math.max(1, totalWeight)) * 100).toFixed(1)}%)`
-                  : slices.length
-                  ? `Total: <strong>${state.items.length} items</strong> · <strong>${esc(formatMoney(state.items.reduce((s, i) => s + (Number(i.price) || 0), 0), state.settings.currencySymbol))}</strong>`
-                  : "Add equipment items to see your live 3D breakdown."
-              }
-            </div>
-            ${slices.length ? `
-              <div class="pie-legend">
-                ${slices.map((s, idx) => `
-                  <button class="legend-item ${idx === state.selectedSlice ? "active" : ""}" data-slice="${idx}" type="button">
-                    <span class="legend-swatch" style="background:${s.color}"></span>
-                    <span class="legend-text">
-                      <span class="legend-label" style="display:block">${esc(s.label)}</span>
-                      <span class="legend-val">${s.count} · ${esc(formatMoney(s.value, state.settings.currencySymbol))}</span>
-                    </span>
-                  </button>
-                `).join("")}
-              </div>
-            ` : ""}
-          </div>
+          ${AN.buildBreakdownHtml(slices, state.selectedSlice, state.chartMetric, state.settings.currencySymbol)}
         </div>
 
         <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="card">
+          <div class="panel">
             <div class="card-header">
               <div>
-                <h3 class="card-title">MS Excel Export & Backups</h3>
-                <p class="card-sub">Genuine .xlsx workbook generated 100% offline</p>
+                <h3 class="card-title">Excel export and backups</h3>
+                <p class="card-sub">Creates an offline .xlsx workbook with formulas</p>
               </div>
             </div>
-            <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted)">
-              Exports two formatted sheets: <strong>Equipment Inventory</strong> (all columns, auto-filter, live <code>=SUM()</code> total formula) and <strong>Summary Report</strong> (category, condition, and location totals).
+            <p style="margin:0 0 14px;font-size:0.8125rem;color:var(--ink-muted)">
+              Includes two sheets: <strong>Equipment Inventory</strong> (all fields, auto-filter, and total <code>=SUM()</code> formula) and <strong>Summary Report</strong> (grouped totals).
             </p>
-            <div style="display:flex;flex-direction:column;gap:9px">
-              <button class="btn btn-mint btn-lg btn-block" id="repExportXlsx" type="button">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary btn-lg btn-block" id="repExportXlsx" type="button">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 15l-2.5-3.2L10 17H8l3.5-4.5L8.3 8.5h2l2.2 3 2.2-3h2l-3.2 4 3.5 4.5H15zM13 9V3.5L18.5 9H13z"/></svg>
-                Export to MS Excel (.xlsx)
+                Export to Excel (.xlsx)
               </button>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
                 <label class="btn btn-ghost btn-block" style="cursor:pointer">
                   Import Excel / CSV
                   <input id="repImportXlsx" type="file" accept=".xlsx,.xls,.csv" hidden />
                 </label>
-                <button class="btn btn-ghost btn-block" id="repExportJson" type="button">Save JSON Backup</button>
+                <button class="btn btn-ghost btn-block" id="repExportJson" type="button">Save JSON backup</button>
               </div>
               <label class="btn btn-ghost btn-block" style="cursor:pointer">
-                Restore JSON Backup
+                Restore JSON backup
                 <input id="repImportJson" type="file" accept=".json,application/json" hidden />
               </label>
             </div>
           </div>
 
-          <div class="card">
+          <div class="panel">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Inventory Care Tips</h3>
-                <p class="card-sub">Quick actions to keep school records audit-ready</p>
+                <h3 class="card-title">Records check</h3>
+                <p class="card-sub">Items that need labels, serials, or review</p>
               </div>
             </div>
             <div class="tips-list">
               ${tips.map((t) => `
                 <div class="tip-item tip-${t.level}">
-                  <div style="min-width:0">
-                    <div class="tip-title">${esc(t.title)}</div>
-                    <div class="tip-detail">${esc(t.detail)}</div>
+                  <div class="tip-lead">
+                    <span class="tip-dot" aria-hidden="true"></span>
+                    <div style="min-width:0">
+                      <div class="tip-title">${esc(t.title)}</div>
+                      <div class="tip-detail">${esc(t.detail)}</div>
+                    </div>
                   </div>
                   <button class="btn btn-ghost btn-sm" data-tipact="${t.action}" type="button">${esc(t.actionLabel)}</button>
                 </div>
@@ -1116,7 +1142,7 @@
       </div>
 
       <div class="attribution-note">
-        EquipTag QR · 100% Offline Local Database · Developed by Robotics and Innovations-Oriented Nexus
+        EquipTag QR · Developed by Robotics and Innovations-Oriented Nexus
       </div>
     `;
 
@@ -1341,14 +1367,14 @@
       <div class="detail-hero">
         <div class="detail-qr-box">${qrSvg}</div>
         <div style="flex:1;min-width:180px">
-          <div class="mono" style="color:var(--gold);font-size:13px;font-weight:900">${esc(item.assetTag)}</div>
-          <h3 style="margin:3px 0 8px;font-size:19px">${esc(title)}</h3>
+          <div class="mono" style="color:var(--accent-ink);font-size:0.8125rem;font-weight:700">${esc(item.assetTag)}</div>
+          <h3 style="margin:3px 0 8px;font-size:1.1875rem;color:var(--ink)">${esc(title)}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge ${conditionBadgeClass(item.condition)}">${esc(item.condition)}</span>
             <span class="badge ${item.tagPrinted ? "badge-violet" : "badge-muted"}">${item.tagPrinted ? "Sticker Printed" : "Not Yet Printed"}</span>
           </div>
         </div>
-        ${item.photoDataUrl ? `<img src="${esc(item.photoDataUrl)}" alt="${esc(title)}" style="width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--border-subtle)" />` : ""}
+        ${item.photoDataUrl ? `<img src="${esc(item.photoDataUrl)}" alt="${esc(title)}" style="width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />` : ""}
       </div>
 
       <table class="detail-table">
@@ -1412,13 +1438,13 @@
   function openSingleQrModal(item) {
     const layout = state.settings.tagLayout || "medium";
     const body = `
-      <div style="background:#e5e7eb;padding:18px;border-radius:14px;display:flex;justify-content:center">
+      <div style="background:var(--surface-subtle);border:1px solid var(--border);padding:18px;border-radius:var(--radius-control);display:flex;justify-content:center">
         <div style="width:100%;max-width:340px">
           ${QR.buildTagCardHtml(item, state.settings, "large")}
         </div>
       </div>
-      <p style="margin:12px 0 0;font-size:12.5px;color:var(--text-muted);text-align:center">
-        Encoded QR payload: <code style="color:var(--gold)">${esc(DB.encodeQrPayload(item))}</code><br/>
+      <p style="margin:12px 0 0;font-size:0.8125rem;color:var(--ink-muted);text-align:center">
+        Encoded QR payload: <code class="mono" style="color:var(--accent-ink);font-weight:600">${esc(DB.encodeQrPayload(item))}</code><br/>
         Editing details later never invalidates this printed sticker.
       </p>
     `;
@@ -1471,28 +1497,28 @@
           <span>Play tactile sound effects (Web Audio chime on scan & save)</span>
         </label>
 
-        <hr style="border:none;border-top:1px solid var(--border-subtle);margin:6px 0"/>
+        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0"/>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
           <div>
             <div style="font-size:13px;font-weight:700">Demo Sample Data</div>
-            <div style="font-size:11.5px;color:var(--text-muted)">Add 6 realistic school items for testing</div>
+            <div style="font-size:0.75rem;color:var(--ink-muted)">Add 6 realistic school items for testing</div>
           </div>
           <button class="btn btn-ghost btn-sm" id="sLoadDemoBtn" type="button">Load Samples</button>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
           <div>
-            <div style="font-size:13px;font-weight:700;color:var(--coral)">Danger Zone</div>
-            <div style="font-size:11.5px;color:var(--text-muted)">Permanently erase all ${state.items.length} local item(s)</div>
+            <div style="font-size:0.8125rem;font-weight:700;color:var(--danger)">Danger zone</div>
+            <div style="font-size:0.75rem;color:var(--ink-muted)">Permanently erase all ${state.items.length} local item(s)</div>
           </div>
           <button class="btn btn-danger btn-sm hold-btn" id="sClearAllBtn" type="button"><span>Hold to Clear All</span></button>
         </div>
 
-        <div style="margin-top:8px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12px;color:var(--text-muted)">
-          <strong style="color:var(--text-main)">EquipTag QR v1.0</strong> — Offline-Only School Inventory PWA<br/>
-          All equipment records, photos, QR generation, scanning, and Microsoft Excel exports stay locally on this tablet (IndexedDB). Export an Excel or JSON backup periodically for safekeeping.<br/>
-          <span style="display:block;margin-top:6px;color:var(--text-dim)">Developed by Robotics and Innovations-Oriented Nexus</span>
+        <div style="margin-top:8px;padding:12px;border-radius:var(--radius-control);background:var(--surface-subtle);border:1px solid var(--border);font-size:0.8125rem;color:var(--ink-secondary)">
+          <strong style="color:var(--ink)">EquipTag QR v1.1</strong> — Offline school inventory ledger<br/>
+          All equipment records, photos, QR tags, scanning, and Excel exports stay locally on this tablet (IndexedDB). Export an Excel or JSON backup periodically for safekeeping.<br/>
+          <span style="display:block;margin-top:6px;color:var(--ink-muted)">Developed by Robotics and Innovations-Oriented Nexus</span>
         </div>
       </div>
     `;
@@ -1677,7 +1703,7 @@
         openSheet(
           "Install EquipTag QR",
           `
-            <p style="margin-top:0;color:var(--text-muted)">Install this app on your tablet home screen for full-screen offline use:</p>
+            <p style="margin-top:0;color:var(--ink-secondary)">Install this app on your tablet home screen for full-screen offline use:</p>
             <ol style="padding-left:20px;line-height:1.7">
               <li><strong>Android Chrome / Edge:</strong> Tap the browser menu (⋮) and choose <em>Install app</em> or <em>Add to Home screen</em>.</li>
               <li><strong>iPad / iPhone Safari:</strong> Tap the <em>Share</em> icon, then choose <em>Add to Home Screen</em>.</li>

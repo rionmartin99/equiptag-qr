@@ -132,22 +132,22 @@
     // Crisp white sticker background + clean dark border
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#111827";
+    ctx.strokeStyle = "#18181b";
     ctx.lineWidth = 8;
     ctx.strokeRect(14, 14, W - 28, H - 28);
 
-    // Top accent bar
-    ctx.fillStyle = "#120842";
+    // Top archival charcoal header bar (matches app icon & physical school labels)
+    ctx.fillStyle = "#18181b";
     ctx.fillRect(18, 18, W - 36, 72);
 
-    ctx.fillStyle = "#ffd343";
-    ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "#f9f9f6";
+    ctx.font = "bold 26px system-ui, -apple-system, sans-serif";
     ctx.textBaseline = "middle";
     const school = (settings.schoolName || "SCHOOL PROPERTY OFFICE").toUpperCase();
     ctx.fillText(school.slice(0, 38), 44, 55);
 
-    // Right side pill
-    ctx.fillStyle = "#ffffff";
+    // Right side asset tag id
+    ctx.fillStyle = "#e4e4e7";
     ctx.font = "bold 24px ui-monospace, monospace";
     const tagW = ctx.measureText(item.assetTag).width;
     ctx.fillText(item.assetTag, W - 44 - tagW, 55);
