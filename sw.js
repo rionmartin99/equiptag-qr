@@ -5,7 +5,7 @@
  * - cache: "reload" during install precaching so version bumps grab fresh bytes
  */
 
-const CACHE_NAME = "equiptag-pwa-v2";
+const CACHE_NAME = "equiptag-pwa-v3";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "./vendor/jsqr.js",
   "./vendor/xlsx.full.min.js",
   "./js/utils.js",
+  "./js/trial.js",
   "./js/db.js",
   "./js/qr.js",
   "./js/excel.js",

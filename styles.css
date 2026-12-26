@@ -1782,7 +1782,7 @@ button.action-row:hover {
     padding-bottom: 20px;
   }
 
-  .header-logo, .header-add-btn {
+  .header-logo, .header-brand-icon, .header-add-btn {
     display: none;
   }
 
@@ -1835,6 +1835,117 @@ button.action-row:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== EXPIRABLE TEST MODE PILL & LOCK SCREEN ==================== */
+
+.brand-icon-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.trial-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 0.59375rem; /* 9.5px subtle badge above icon */
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.trial-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.trial-pill.is-warn {
+  background: var(--warn-soft);
+  border-color: #f2dab5;
+  color: var(--warn);
+}
+
+.trial-pill.is-expired {
+  background: var(--danger-soft);
+  border-color: #f1c6c6;
+  color: var(--danger);
+}
+
+.nav-brand .trial-pill {
+  background: var(--surface);
+}
+
+.trial-expired-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.trial-expired-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.trial-expired-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 11px;
+}
+
+.trial-expired-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.trial-expired-card p {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.trial-expired-card .trial-expired-meta {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78125rem;
+  color: var(--ink-muted);
+}
+
+body.is-trial-expired {
+  overflow: hidden;
+}
+
+@media print {
+  body.is-trial-expired .print-area,
+  body.is-trial-expired .trial-expired-overlay {
+    display: none !important;
   }
 }
 

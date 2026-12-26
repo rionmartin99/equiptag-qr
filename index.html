@@ -21,7 +21,10 @@
     <!-- Left Navigation Rail (tablets >=768px) / Bottom Tab Bar (phones <768px) -->
     <nav class="app-nav" id="appNav" aria-label="Primary navigation">
       <div class="nav-brand">
-        <img src="./icons/icon-192.png" alt="EquipTag QR" class="nav-brand-logo" />
+        <div class="brand-icon-wrap">
+          <button type="button" class="trial-pill" data-trial-pill hidden aria-label="Test mode time remaining"></button>
+          <img src="./icons/icon-192.png" alt="EquipTag QR" class="nav-brand-logo" />
+        </div>
         <div class="nav-brand-text">
           <div class="nav-brand-name">EquipTag QR</div>
           <div class="nav-brand-sub" id="navSchoolName">School Property Office</div>
@@ -65,7 +68,10 @@
       <!-- Sticky Top Header -->
       <header class="app-header">
         <div class="header-left">
-          <img src="./icons/icon-192.png" alt="EquipTag QR" class="header-logo" />
+          <div class="brand-icon-wrap header-brand-icon">
+            <button type="button" class="trial-pill" data-trial-pill hidden aria-label="Test mode time remaining"></button>
+            <img src="./icons/icon-192.png" alt="EquipTag QR" class="header-logo" />
+          </div>
           <div class="header-titles">
             <h1 class="header-title" id="headerTitle">Dashboard</h1>
             <p class="header-subtitle" id="headerSchool">School Property Office</p>
@@ -131,6 +137,19 @@
     </div>
   </div>
 
+  <!-- Expirable Test Mode Disabled Overlay -->
+  <div class="trial-expired-overlay" id="trialExpiredOverlay" role="alertdialog" aria-modal="true" aria-labelledby="trialExpiredTitle" hidden>
+    <div class="trial-expired-card">
+      <div class="brand-icon-wrap" style="margin:0 auto 14px">
+        <span class="trial-pill is-expired">Expired</span>
+        <img src="./icons/icon-192.png" alt="EquipTag QR" class="trial-expired-logo" />
+      </div>
+      <h2 id="trialExpiredTitle">Test period ended</h2>
+      <p id="trialExpiredDesc">The 3-day test period for this preview has ended. Saved equipment records remain safely stored on this device.</p>
+      <p class="trial-expired-meta" id="trialExpiredMeta">Contact the developer to enable the full version.</p>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
@@ -141,6 +160,7 @@
 
   <!-- App Modules -->
   <script src="./js/utils.js"></script>
+  <script src="./js/trial.js"></script>
   <script src="./js/db.js"></script>
   <script src="./js/qr.js"></script>
   <script src="./js/excel.js"></script>
