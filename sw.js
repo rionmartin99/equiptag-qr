@@ -4,19 +4,19 @@
  * - Cache-first for heavy immutable vendor/ libraries and icons/.
  */
 
-const CACHE_NAME = "equiptag-pwa-v6";
+const CACHE_NAME = "equiptag-pwa-v7";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=6",
+  "./styles.css?v=7",
   "./manifest.webmanifest",
-  "./js/utils.js?v=6",
-  "./js/trial.js?v=6",
-  "./js/db.js?v=6",
-  "./js/qr.js?v=6",
-  "./js/excel.js?v=6",
-  "./js/analytics.js?v=6",
-  "./js/app.js?v=6"
+  "./js/utils.js?v=7",
+  "./js/trial.js?v=7",
+  "./js/db.js?v=7",
+  "./js/qr.js?v=7",
+  "./js/excel.js?v=7",
+  "./js/analytics.js?v=7",
+  "./js/app.js?v=7"
 ];
 const STATIC_URLS = [
   "./vendor/qrcode-generator.js",

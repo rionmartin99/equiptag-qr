@@ -18,6 +18,7 @@
       brandModel: true,
       serialNumber: true,
       location: true,
+      custodian: true,
       dateOfPurchase: false,
       price: false
     }

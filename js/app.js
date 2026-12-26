@@ -56,6 +56,7 @@
   };
 
   const ICON_PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
+  const ICON_USER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2.1c-3.3 0-7.5 1.7-7.5 4.4V20h15v-1.5c0-2.7-4.2-4.4-7.5-4.4z"/></svg>`;
 
   function conditionBadgeClass(cond) {
     if (cond === "Good") return "badge-good";
@@ -265,6 +266,7 @@
                       <tr>
                         <th>Asset tag</th>
                         <th>Equipment</th>
+                        <th>Assigned to</th>
                         <th>Location</th>
                         <th class="num-col">Price</th>
                         <th>Condition</th>
@@ -278,6 +280,7 @@
                             <div style="font-weight:600">${esc([it.brand, it.model].filter(Boolean).join(" ") || "Equipment")}</div>
                             <div class="mono" style="font-size:0.75rem;color:var(--ink-muted)">${esc(it.serialNumber || "No serial")}</div>
                           </td>
+                          <td style="color:var(--ink-secondary);white-space:nowrap">${esc(it.custodian || "—")}</td>
                           <td style="color:var(--ink-secondary)">${esc(it.location || "—")}</td>
                           <td class="num-col" style="font-weight:600;white-space:nowrap">${esc(formatMoney(it.price, sym))}</td>
                           <td><span class="badge ${conditionBadgeClass(it.condition)}">${esc(it.condition)}</span></td>
@@ -404,6 +407,7 @@
         <div class="equip-meta">
           <span class="equip-price">${esc(formatMoney(item.price, state.settings.currencySymbol))}</span>
           <span>${esc(formatDate(item.dateOfPurchase))}</span>
+          ${item.custodian ? `<span class="equip-meta-item">${ICON_USER}${esc(item.custodian)}</span>` : ""}
           ${item.location ? `<span class="equip-meta-item">${ICON_PIN}${esc(item.location)}</span>` : ""}
           <span>${esc(item.category || "General")}</span>
         </div>
@@ -653,6 +657,7 @@
               <th>Serial no.</th>
               <th>Purchased</th>
               <th class="num-col">Price</th>
+              <th>Assigned to</th>
               <th>Location</th>
               <th>Condition</th>
               <th>Actions</th>
@@ -669,6 +674,7 @@
                   <td class="mono" style="color:var(--ink-muted)">${esc(it.serialNumber || "—")}</td>
                   <td style="white-space:nowrap">${esc(formatDate(it.dateOfPurchase))}</td>
                   <td class="num-col" style="font-weight:700;white-space:nowrap">${esc(formatMoney(it.price, state.settings.currencySymbol))}</td>
+                  <td style="white-space:nowrap">${esc(it.custodian || "—")}</td>
                   <td>${esc(it.location || "—")}</td>
                   <td><span class="badge ${conditionBadgeClass(it.condition)}">${esc(it.condition)}</span></td>
                   <td>
@@ -836,6 +842,7 @@
             <div style="font-size:0.8125rem;color:var(--ink-secondary);margin-bottom:12px">
               Serial: ${esc(hit.serialNumber || "—")}<br/>
               ${esc(formatMoney(hit.price, state.settings.currencySymbol))} · Purchased ${esc(formatDate(hit.dateOfPurchase))}
+              ${hit.custodian ? `<br/>Assigned to: ${esc(hit.custodian)}` : ""}
               ${hit.location ? `<br/>Location: ${esc(hit.location)}` : ""}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -940,6 +947,7 @@
             ["brandModel", "Brand & model"],
             ["serialNumber", "Serial no."],
             ["location", "Location"],
+            ["custodian", "Assigned to"],
             ["dateOfPurchase", "Purchase date"],
             ["price", "Price"]
           ].map(([key, label]) => `
@@ -1106,7 +1114,8 @@
             ${[
               ["category", "Category"],
               ["condition", "Condition"],
-              ["location", "Location"]
+              ["location", "Location"],
+              ["assignee", "Assigned to"]
             ].map(([m, label]) => `
               <button class="chip ${state.chartMode === m ? "active" : ""}" data-cmode="${m}" type="button">${label}</button>
             `).join("")}
@@ -1289,7 +1298,7 @@
             <input class="input" id="fLocation" value="${esc(existing ? existing.location || "" : "")}" placeholder="e.g. Room 204, Science Lab" />
           </div>
           <div class="field">
-            <label class="field-label" for="fCustodian">Custodian / Assigned To</label>
+            <label class="field-label" for="fCustodian">Assigned to</label>
             <input class="input" id="fCustodian" value="${esc(existing ? existing.custodian || "" : "")}" placeholder="e.g. Mr. R. Santos" />
           </div>
         </div>
@@ -1414,7 +1423,7 @@
         <tr><td>Price</td><td><strong>${esc(formatMoneyExact(item.price, state.settings.currencySymbol))}</strong> (${esc(state.settings.currency || "PHP")})</td></tr>
         <tr><td>Category</td><td>${esc(item.category || "General")}</td></tr>
         <tr><td>Location / Room</td><td>${esc(item.location || "—")}</td></tr>
-        <tr><td>Custodian</td><td>${esc(item.custodian || "—")}</td></tr>
+        <tr><td>Assigned to</td><td><strong>${esc(item.custodian || "Unassigned")}</strong></td></tr>
         <tr><td>Last Checked</td><td>${esc(item.lastCheckedAt ? formatDateTime(item.lastCheckedAt) : "Not yet scanned")}</td></tr>
         <tr><td>Updated</td><td>${esc(formatDateTime(item.updatedAt))}</td></tr>
         ${item.notes ? `<tr><td>Notes</td><td>${esc(item.notes)}</td></tr>` : ""}

@@ -38,7 +38,7 @@
       "Serial Number",
       "Category",
       "Location / Room",
-      "Custodian",
+      "Assigned To",
       "Date of Purchase",
       `Price (${currency})`,
       "Condition",

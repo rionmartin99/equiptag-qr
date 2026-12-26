@@ -35,6 +35,7 @@
       let label = "General";
       if (mode === "condition") label = it.condition || "Good";
       else if (mode === "location") label = it.location || "Unassigned";
+      else if (mode === "assignee") label = it.custodian || "Unassigned";
       else label = it.category || "General";
 
       const prev = map.get(label) || { label, count: 0, value: 0 };

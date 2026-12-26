@@ -76,6 +76,9 @@
     if (f.location && item.location) {
       metaLines.push(`<div class="tag-line"><strong>Loc:</strong> ${esc(item.location)}</div>`);
     }
+    if (f.custodian && item.custodian) {
+      metaLines.push(`<div class="tag-line"><strong>Assigned:</strong> ${esc(item.custodian)}</div>`);
+    }
     if (f.dateOfPurchase && item.dateOfPurchase) {
       metaLines.push(`<div class="tag-line"><strong>Purch:</strong> ${esc(formatDate(item.dateOfPurchase))}</div>`);
     }
@@ -199,6 +202,9 @@
     };
 
     drawField("Serial Number", item.serialNumber || "N/A");
+    if (item.custodian && settings.tagFields && settings.tagFields.custodian !== false) {
+      drawField("Assigned To", item.custodian);
+    }
     if (item.location) drawField("Location / Room", item.location);
     if (item.dateOfPurchase) drawField("Date Purchased", formatDate(item.dateOfPurchase));
     if (settings.tagFields && settings.tagFields.price && item.price > 0) {
