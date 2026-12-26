@@ -456,60 +456,62 @@
     const isTable = state.settings.viewMode === "table";
 
     el.innerHTML = `
-      <div class="toolbar">
+      <div class="inv-toolbar">
         <div class="search-wrap">
           <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
           <input class="input search-input" id="invSearch" type="search" placeholder="Search brand, model, serial no., tag, room..." value="${esc(state.search)}" />
         </div>
-        <select class="select select-sm" id="invCategory" aria-label="Filter by category">
-          ${cats.map((c) => `<option value="${esc(c)}" ${state.categoryFilter === c ? "selected" : ""}>${esc(c === "All" ? "All Categories" : c)}</option>`).join("")}
-        </select>
-        <select class="select select-sm" id="invSort" aria-label="Sort equipment">
-          <option value="updated-desc" ${state.sortBy === "updated-desc" ? "selected" : ""}>Recently Updated</option>
-          <option value="asset-asc" ${state.sortBy === "asset-asc" ? "selected" : ""}>Asset Tag (A–Z)</option>
-          <option value="brand-asc" ${state.sortBy === "brand-asc" ? "selected" : ""}>Brand / Model</option>
-          <option value="price-desc" ${state.sortBy === "price-desc" ? "selected" : ""}>Price (High–Low)</option>
-          <option value="price-asc" ${state.sortBy === "price-asc" ? "selected" : ""}>Price (Low–High)</option>
-          <option value="date-desc" ${state.sortBy === "date-desc" ? "selected" : ""}>Purchase Date (New)</option>
-          <option value="date-asc" ${state.sortBy === "date-asc" ? "selected" : ""}>Purchase Date (Old)</option>
-        </select>
-        <div class="seg-group" role="group" aria-label="View layout">
-          <button class="seg-btn ${!isTable ? "active" : ""}" data-viewmode="grid" type="button">Cards</button>
-          <button class="seg-btn ${isTable ? "active" : ""}" data-viewmode="table" type="button">Table</button>
+        <div class="inv-controls-row">
+          <select class="select select-sm" id="invCategory" aria-label="Filter by category">
+            ${cats.map((c) => `<option value="${esc(c)}" ${state.categoryFilter === c ? "selected" : ""}>${esc(c === "All" ? "All categories" : c)}</option>`).join("")}
+          </select>
+          <select class="select select-sm" id="invSort" aria-label="Sort equipment">
+            <option value="updated-desc" ${state.sortBy === "updated-desc" ? "selected" : ""}>Recently updated</option>
+            <option value="asset-asc" ${state.sortBy === "asset-asc" ? "selected" : ""}>Asset tag (A–Z)</option>
+            <option value="brand-asc" ${state.sortBy === "brand-asc" ? "selected" : ""}>Brand and model</option>
+            <option value="price-desc" ${state.sortBy === "price-desc" ? "selected" : ""}>Price (high–low)</option>
+            <option value="price-asc" ${state.sortBy === "price-asc" ? "selected" : ""}>Price (low–high)</option>
+            <option value="date-desc" ${state.sortBy === "date-desc" ? "selected" : ""}>Purchase date (new)</option>
+            <option value="date-asc" ${state.sortBy === "date-asc" ? "selected" : ""}>Purchase date (old)</option>
+          </select>
+          <div class="seg-group" role="group" aria-label="View layout">
+            <button class="seg-btn ${!isTable ? "active" : ""}" data-viewmode="grid" type="button">Cards</button>
+            <button class="seg-btn ${isTable ? "active" : ""}" data-viewmode="table" type="button">Table</button>
+          </div>
         </div>
       </div>
 
       <div class="chips-row">
         ${["All", "Good", "Fair", "Flagged"].map((c) => `
           <button class="chip ${state.conditionFilter === c ? "active" : ""}" data-cond="${esc(c)}" type="button">
-            ${esc(c === "Flagged" ? "Needs Attention" : c)}
+            ${esc(c === "Flagged" ? "Needs attention" : c)}
           </button>
         `).join("")}
         ${["All", "Unprinted", "Printed"].map((t) => `
           <button class="chip ${state.tagFilter === t ? "active" : ""}" data-tagf="${esc(t)}" type="button">
-            ${esc(t === "All" ? "Any Tag Status" : t === "Unprinted" ? "No Sticker" : "Tag Printed")}
+            ${esc(t === "All" ? "Any tag status" : t === "Unprinted" ? "No sticker" : "Tag printed")}
           </button>
         `).join("")}
-        <button class="chip" id="invSelectAllBtn" type="button">${filtered.length && filtered.every((i) => state.selectedIds.has(i.id)) ? "Unselect Visible" : "Select Visible"}</button>
+        <button class="chip" id="invSelectAllBtn" type="button">${filtered.length && filtered.every((i) => state.selectedIds.has(i.id)) ? "Unselect visible" : "Select visible"}</button>
       </div>
 
       ${selCount ? `
         <div class="batch-bar">
-          <strong>${selCount} item${selCount > 1 ? "s" : ""} selected</strong>
+          <strong>${selCount} selected</strong>
           <div class="batch-actions">
-            <button class="btn btn-gold btn-sm" id="batchPrintBtn" type="button">Print QR Tags</button>
-            <button class="btn btn-mint btn-sm" id="batchExportBtn" type="button">Export .xlsx</button>
-            <button class="btn btn-danger btn-sm hold-btn" id="batchDeleteBtn" type="button"><span>Hold to Delete</span></button>
+            <button class="btn btn-primary btn-sm" id="batchPrintBtn" type="button">Print tags</button>
+            <button class="btn btn-ghost btn-sm" id="batchExportBtn" type="button">Export .xlsx</button>
+            <button class="btn btn-danger btn-sm hold-btn" id="batchDeleteBtn" type="button"><span>Hold to delete</span></button>
             <button class="btn btn-ghost btn-sm" id="batchClearBtn" type="button">Clear</button>
           </div>
         </div>
       ` : ""}
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+      <div class="inv-summary-row">
         <span style="font-size:0.8125rem;color:var(--ink-muted)">Showing <strong>${filtered.length}</strong> of <strong>${state.items.length}</strong> items</span>
-        <div style="display:flex;gap:8px">
+        <div class="inv-summary-actions">
           <button class="btn btn-ghost btn-sm" id="invExportFiltered" type="button">Export Excel</button>
-          <button class="btn btn-gold btn-sm" id="invAddBtn" type="button">+ Add Equipment</button>
+          <button class="btn btn-primary btn-sm" id="invAddBtn" type="button">Add equipment</button>
         </div>
       </div>
 
@@ -518,11 +520,11 @@
           ? `<div class="empty-state">
               <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
               <h3>${state.items.length ? "No matching equipment" : "Inventory is empty"}</h3>
-              <p>${state.items.length ? "Try clearing your search or filter selections." : "Tap + Add Equipment to create your first record with a printable QR tag."}</p>
+              <p>${state.items.length ? "Try clearing your search or filter selections." : "Add your first item to create a record and printable QR tag."}</p>
               <div class="empty-actions">
                 ${state.items.length
-                  ? `<button class="btn btn-ghost" id="invResetFilters" type="button">Reset Filters</button>`
-                  : `<button class="btn btn-gold" id="invEmptyAdd" type="button">+ Add Equipment</button>`}
+                  ? `<button class="btn btn-ghost" id="invResetFilters" type="button">Reset filters</button>`
+                  : `<button class="btn btn-primary" id="invEmptyAdd" type="button">Add equipment</button>`}
               </div>
             </div>`
           : isTable
@@ -681,8 +683,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Live Camera QR Scanner</h3>
-              <p class="card-sub">Works 100% offline — native hardware detector + bundled jsQR fallback</p>
+              <h3 class="card-title">Camera QR scanner</h3>
+              <p class="card-sub">Point at a printed sticker or upload a photo</p>
             </div>
           </div>
 
@@ -692,38 +694,37 @@
               <div class="scan-corner-b"></div>
               <div class="scan-laser"></div>
             </div>
-            <div class="scan-status" id="scanStatus">Tap Start Camera to scan an inventory sticker</div>
+            <div class="scan-status" id="scanStatus">Select Start camera to scan a sticker</div>
           </div>
 
           <div class="scan-controls">
-            <button class="btn btn-gold" id="scanStartBtn" type="button">Start Camera</button>
-            <button class="btn btn-ghost" id="scanStopBtn" type="button">Stop</button>
-            <button class="btn btn-ghost" id="scanSwitchBtn" type="button">Flip Camera</button>
-            <button class="btn btn-ghost" id="scanTorchBtn" type="button">Light</button>
-            <label class="btn btn-violet" style="cursor:pointer">
-              Scan from Photo
+            <button class="btn btn-primary" id="scanToggleBtn" type="button">Start camera</button>
+            <label class="btn btn-ghost" style="cursor:pointer">
+              Scan from photo
               <input id="scanPhotoInput" type="file" accept="image/*" capture="environment" hidden />
             </label>
+            <button class="btn btn-ghost" id="scanSwitchBtn" type="button">Flip camera</button>
+            <button class="btn btn-ghost" id="scanTorchBtn" type="button">Light</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Manual Tag / Serial Lookup</h3>
-              <p class="card-sub">Type or paste an Asset Tag ID or Serial Number</p>
+              <h3 class="card-title">Manual lookup</h3>
+              <p class="card-sub">Enter an asset tag ID or serial number</p>
             </div>
           </div>
-          <form id="manualLookupForm" style="display:flex;gap:8px;margin-bottom:16px">
+          <form id="manualLookupForm" class="lookup-form">
             <input class="input" id="manualLookupInput" type="text" placeholder="e.g. EQ-2026-0001 or S/N" autocomplete="off" />
-            <button class="btn btn-gold" type="submit">Find</button>
+            <button class="btn btn-primary" type="submit">Find</button>
           </form>
 
           <div id="scanResultHost">
             <div class="empty-state" style="padding:24px 14px">
               <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3v2H6v2H4zm12-4h3a1 1 0 0 1 1 1v3h-2V6h-2V4zM6 16v2h2v2H5a1 1 0 0 1-1-1v-3h2zm14 0v3a1 1 0 0 1-1 1h-3v-2h2v-2h2zM7 11h10v2H7z"/></svg>
               <h3>Ready to scan</h3>
-              <p>Point your Android tablet camera at any EquipTag sticker to retrieve its full record immediately.</p>
+              <p>Point your camera at any EquipTag sticker to view its full record.</p>
             </div>
           </div>
         </div>
@@ -732,8 +733,15 @@
 
     const videoEl = el.querySelector("#scanVideo");
     const statusEl = el.querySelector("#scanStatus");
+    const toggleBtn = el.querySelector("#scanToggleBtn");
     const setStatus = (msg) => {
       if (statusEl) statusEl.textContent = msg;
+    };
+    const syncToggleBtn = () => {
+      const active = state.scanner && state.scanner.isRunning();
+      toggleBtn.textContent = active ? "Stop camera" : "Start camera";
+      toggleBtn.classList.toggle("btn-primary", !active);
+      toggleBtn.classList.toggle("btn-ghost", active);
     };
 
     if (state.scanner) state.scanner.stop();
@@ -743,14 +751,19 @@
       onStatus: setStatus,
       onError: (msg) => {
         setStatus(msg);
+        syncToggleBtn();
         SFX.warn();
       }
     });
 
-    el.querySelector("#scanStartBtn").onclick = () => state.scanner.start();
-    el.querySelector("#scanStopBtn").onclick = () => {
-      state.scanner.stop();
-      setStatus("Camera stopped");
+    toggleBtn.onclick = async () => {
+      if (state.scanner.isRunning()) {
+        state.scanner.stop();
+        setStatus("Camera stopped");
+      } else {
+        await state.scanner.start();
+      }
+      syncToggleBtn();
     };
     el.querySelector("#scanSwitchBtn").onclick = () => state.scanner.switchCamera();
     el.querySelector("#scanTorchBtn").onclick = async () => {
@@ -878,49 +891,49 @@
       <div class="card" style="margin-bottom:16px">
         <div class="card-header">
           <div>
-            <h3 class="card-title">QR Inventory Sticker Designer</h3>
-            <p class="card-sub">Crisp high-contrast black-on-white labels — ready to print, cut, and stick</p>
+            <h3 class="card-title">Sticker designer</h3>
+            <p class="card-sub">High-contrast black-on-white labels ready to print and stick</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-ghost btn-sm" id="tagMarkPrintedBtn" type="button" ${items.length ? "" : "disabled"}>Mark ${items.length} Printed</button>
-            <button class="btn btn-gold" id="tagPrintBtn" type="button" ${items.length ? "" : "disabled"}>
+          <div class="tag-action-pair">
+            <button class="btn btn-ghost" id="tagMarkPrintedBtn" type="button" ${items.length ? "" : "disabled"}>Mark ${items.length} printed</button>
+            <button class="btn btn-primary" id="tagPrintBtn" type="button" ${items.length ? "" : "disabled"}>
               <svg viewBox="0 0 24 24"><path d="M19 8h-1V3H6v5H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zM8 5h8v3H8V5zm8 14H8v-4h8v4z"/></svg>
-              Print ${items.length} Tag${items.length === 1 ? "" : "s"}
+              Print ${items.length} tag${items.length === 1 ? "" : "s"}
             </button>
           </div>
         </div>
 
-        <div class="toolbar">
+        <div class="filter-select-grid">
           <select class="select select-sm" id="tagSourceSelect" aria-label="Items to print">
-            <option value="unprinted" ${state.tagSource === "unprinted" ? "selected" : ""}>Unprinted Stickers Only</option>
-            <option value="all" ${state.tagSource === "all" ? "selected" : ""}>All Equipment (${state.items.length})</option>
-            <option value="selected" ${state.tagSource === "selected" ? "selected" : ""}>Selected in Inventory (${state.selectedIds.size})</option>
+            <option value="unprinted" ${state.tagSource === "unprinted" ? "selected" : ""}>Unprinted stickers only</option>
+            <option value="all" ${state.tagSource === "all" ? "selected" : ""}>All equipment (${state.items.length})</option>
+            <option value="selected" ${state.tagSource === "selected" ? "selected" : ""}>Selected in inventory (${state.selectedIds.size})</option>
           </select>
 
           <select class="select select-sm" id="tagCatSelect" aria-label="Category filter">
-            ${cats.map((c) => `<option value="${esc(c)}" ${state.tagCategory === c ? "selected" : ""}>${esc(c === "All" ? "All Categories" : c)}</option>`).join("")}
+            ${cats.map((c) => `<option value="${esc(c)}" ${state.tagCategory === c ? "selected" : ""}>${esc(c === "All" ? "All categories" : c)}</option>`).join("")}
           </select>
 
           <select class="select select-sm" id="tagLayoutSelect" aria-label="Sticker layout size">
-            <option value="large" ${layout === "large" ? "selected" : ""}>A4 Large (2×3 · 6/page)</option>
-            <option value="medium" ${layout === "medium" ? "selected" : ""}>A4 Medium (2×5 · 10/page)</option>
-            <option value="small" ${layout === "small" ? "selected" : ""}>A4 Small (3×8 · 24/page)</option>
-            <option value="thermal" ${layout === "thermal" ? "selected" : ""}>Thermal Label (50×30mm)</option>
+            <option value="large" ${layout === "large" ? "selected" : ""}>A4 large (2×3, 6/page)</option>
+            <option value="medium" ${layout === "medium" ? "selected" : ""}>A4 medium (2×5, 10/page)</option>
+            <option value="small" ${layout === "small" ? "selected" : ""}>A4 small (3×8, 24/page)</option>
+            <option value="thermal" ${layout === "thermal" ? "selected" : ""}>Thermal label (50×30mm)</option>
           </select>
         </div>
 
-        <div class="chips-row" style="margin-bottom:4px">
+        <div class="tag-field-grid">
           ${[
-            ["schoolName", "School Name"],
-            ["brandModel", "Brand & Model"],
-            ["serialNumber", "Serial No."],
+            ["schoolName", "School name"],
+            ["brandModel", "Brand & model"],
+            ["serialNumber", "Serial no."],
             ["location", "Location"],
-            ["dateOfPurchase", "Purchase Date"],
+            ["dateOfPurchase", "Purchase date"],
             ["price", "Price"]
           ].map(([key, label]) => `
-            <label class="checkbox-row" style="background:var(--surface-subtle);padding:5px 10px;border-radius:999px;border:1px solid var(--border)">
+            <label class="tag-field-opt">
               <input type="checkbox" data-tagfield="${key}" ${f[key] ? "checked" : ""} />
-              <span style="font-size:0.78125rem">${label}</span>
+              <span>${label}</span>
             </label>
           `).join("")}
         </div>
@@ -930,12 +943,12 @@
         items.length
           ? `<div class="card">
               <div class="card-header">
-                <h3 class="card-title">Live Print Preview (${items.length} sticker${items.length === 1 ? "" : "s"})</h3>
-                <span class="card-sub">Tap any sticker to save it as a standalone PNG image</span>
+                <h3 class="card-title">Print preview (${items.length} sticker${items.length === 1 ? "" : "s"})</h3>
+                <span class="card-sub">Select any sticker to download it as a PNG image</span>
               </div>
               <div class="tag-preview-grid tag-preview-grid--${esc(layout)}" id="tagPreviewGrid">
                 ${items.map((it) => `
-                  <div class="tag-preview-wrap" data-dl-id="${esc(it.id)}" title="Tap to download PNG for ${esc(it.assetTag)}" style="cursor:pointer">
+                  <div class="tag-preview-wrap" data-dl-id="${esc(it.id)}" title="Download PNG for ${esc(it.assetTag)}" style="cursor:pointer">
                     ${QR.buildTagCardHtml(it, state.settings, layout)}
                   </div>
                 `).join("")}
@@ -943,10 +956,12 @@
             </div>`
           : `<div class="empty-state">
               <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm12 0h2v2h-2v-2zm4 0h2v4h-4v-2h2v-2z"/></svg>
-              <h3>No stickers match this filter</h3>
-              <p>${state.tagSource === "unprinted" ? "All current items already have their stickers printed! Switch to 'All Equipment' to reprint any tags." : state.tagSource === "selected" ? "Check items inside the Inventory tab first, or switch to All Equipment." : "Add equipment items first to generate QR tags."}</p>
+              <h3>${state.items.length ? "No stickers match this filter" : "No equipment added yet"}</h3>
+              <p>${!state.items.length ? "Add equipment items first to generate printable QR stickers." : state.tagSource === "unprinted" ? "Every current item already has a printed sticker. Switch to All equipment to reprint any tag." : "Select items in Inventory first, or switch to All equipment."}</p>
               <div class="empty-actions">
-                <button class="btn btn-gold" id="tagsShowAllBtn" type="button">Show All Equipment</button>
+                ${state.items.length
+                  ? `<button class="btn btn-primary" id="tagsShowAllBtn" type="button">Show all equipment</button>`
+                  : `<button class="btn btn-primary" id="tagsAddBtn" type="button">Add equipment</button>`}
               </div>
             </div>`
       }
@@ -987,6 +1002,8 @@
         renderTags();
       };
     }
+    const tagsAdd = el.querySelector("#tagsAddBtn");
+    if (tagsAdd) tagsAdd.onclick = () => openItemForm();
 
     el.querySelector("#tagMarkPrintedBtn").onclick = async () => {
       if (!items.length) return;
@@ -1031,8 +1048,8 @@
           "Mark Stickers as Printed?",
           `<p style="margin:0;color:var(--ink-secondary)">Did the <strong>${items.length}</strong> QR sticker(s) print successfully? Marking <strong>${unprinted.length}</strong> pending item(s) as printed helps you track which equipment still needs a label.</p>`,
           `
-            <button class="btn btn-ghost" type="button" data-close>Not Yet</button>
-            <button class="btn btn-mint" id="confirmPrintedBtn" type="button">Yes, Mark Printed</button>
+            <button class="btn btn-ghost" type="button" data-close>Not yet</button>
+            <button class="btn btn-primary" id="confirmPrintedBtn" type="button">Mark printed</button>
           `,
           (bd) => {
             bd.querySelector("#confirmPrintedBtn").onclick = async () => {
@@ -1102,7 +1119,7 @@
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 15l-2.5-3.2L10 17H8l3.5-4.5L8.3 8.5h2l2.2 3 2.2-3h2l-3.2 4 3.5 4.5H15zM13 9V3.5L18.5 9H13z"/></svg>
                 Export to Excel (.xlsx)
               </button>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="report-btn-grid">
                 <label class="btn btn-ghost btn-block" style="cursor:pointer">
                   Import Excel / CSV
                   <input id="repImportXlsx" type="file" accept=".xlsx,.xls,.csv" hidden />
@@ -1290,10 +1307,10 @@
 
     const footer = `
       <button class="btn btn-ghost" type="button" data-close>Cancel</button>
-      <button class="btn btn-gold" id="fSaveBtn" type="button">${isEdit ? "Save Changes" : "Save Equipment"}</button>
+      <button class="btn btn-primary" id="fSaveBtn" type="button">${isEdit ? "Save changes" : "Save equipment"}</button>
     `;
 
-    openSheet(isEdit ? `Edit ${existing.assetTag}` : "Add New Equipment", body, footer, (bd) => {
+    openSheet(isEdit ? `Edit ${existing.assetTag}` : "Add equipment", body, footer, (bd) => {
       const form = bd.querySelector("#itemForm");
       const preview = bd.querySelector("#fPhotoPreview");
       const clearBtn = bd.querySelector("#fPhotoClear");
@@ -1393,14 +1410,16 @@
     `;
 
     const footer = `
-      <button class="btn btn-danger btn-sm hold-btn" id="detDeleteBtn" type="button" style="margin-right:auto"><span>Hold to Delete</span></button>
-      <button class="btn btn-ghost btn-sm" id="detDupBtn" type="button">Duplicate</button>
-      <button class="btn btn-ghost btn-sm" id="detQrBtn" type="button">QR Tag PNG</button>
-      <button class="btn btn-mint btn-sm" id="detCheckBtn" type="button">Mark Checked</button>
-      <button class="btn btn-gold btn-sm" id="detEditBtn" type="button">Edit</button>
+      <div class="detail-footer">
+        <button class="btn btn-danger hold-btn detail-delete" id="detDeleteBtn" type="button"><span>Hold to delete</span></button>
+        <button class="btn btn-ghost" id="detDupBtn" type="button">Duplicate</button>
+        <button class="btn btn-ghost" id="detQrBtn" type="button">QR tag PNG</button>
+        <button class="btn btn-ghost" id="detCheckBtn" type="button">Mark checked</button>
+        <button class="btn btn-primary detail-primary" id="detEditBtn" type="button">Edit equipment</button>
+      </div>
     `;
 
-    openSheet("Equipment Details", body, footer, (bd) => {
+    openSheet("Equipment details", body, footer, (bd) => {
       bd.querySelector("#detEditBtn").onclick = () => openItemForm(item);
       bd.querySelector("#detQrBtn").onclick = () => openSingleQrModal(item);
       bd.querySelector("#detDupBtn").onclick = () => {
@@ -1449,9 +1468,8 @@
       </p>
     `;
     const footer = `
-      <button class="btn btn-ghost" type="button" data-close>Close</button>
-      <button class="btn btn-violet" id="sqPrintBtn" type="button">Print This Tag</button>
-      <button class="btn btn-gold" id="sqPngBtn" type="button">Download PNG</button>
+      <button class="btn btn-ghost" type="button" id="sqPrintBtn">Print tag</button>
+      <button class="btn btn-primary" id="sqPngBtn" type="button">Download PNG</button>
     `;
 
     openSheet(`QR Tag — ${item.assetTag}`, body, footer, (bd) => {
@@ -1494,30 +1512,30 @@
 
         <label class="checkbox-row">
           <input type="checkbox" id="sSfx" ${s.sfxEnabled !== false ? "checked" : ""} />
-          <span>Play tactile sound effects (Web Audio chime on scan & save)</span>
+          <span>Play sound effects on scan and save</span>
         </label>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0"/>
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0"/>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+        <div class="setting-row">
           <div>
-            <div style="font-size:13px;font-weight:700">Demo Sample Data</div>
-            <div style="font-size:0.75rem;color:var(--ink-muted)">Add 6 realistic school items for testing</div>
+            <div style="font-size:0.84375rem;font-weight:600;color:var(--ink)">Sample data</div>
+            <div style="font-size:0.75rem;color:var(--ink-muted)">Add 6 school items for testing</div>
           </div>
-          <button class="btn btn-ghost btn-sm" id="sLoadDemoBtn" type="button">Load Samples</button>
+          <button class="btn btn-ghost btn-sm" id="sLoadDemoBtn" type="button">Load samples</button>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+        <div class="setting-row">
           <div>
-            <div style="font-size:0.8125rem;font-weight:700;color:var(--danger)">Danger zone</div>
-            <div style="font-size:0.75rem;color:var(--ink-muted)">Permanently erase all ${state.items.length} local item(s)</div>
+            <div style="font-size:0.84375rem;font-weight:600;color:var(--danger)">Danger zone</div>
+            <div style="font-size:0.75rem;color:var(--ink-muted)">Erase all ${state.items.length} local item(s)</div>
           </div>
-          <button class="btn btn-danger btn-sm hold-btn" id="sClearAllBtn" type="button"><span>Hold to Clear All</span></button>
+          <button class="btn btn-danger btn-sm hold-btn" id="sClearAllBtn" type="button"><span>Hold to clear all</span></button>
         </div>
 
-        <div style="margin-top:8px;padding:12px;border-radius:var(--radius-control);background:var(--surface-subtle);border:1px solid var(--border);font-size:0.8125rem;color:var(--ink-secondary)">
-          <strong style="color:var(--ink)">EquipTag QR v1.1</strong> — Offline school inventory ledger<br/>
-          All equipment records, photos, QR tags, scanning, and Excel exports stay locally on this tablet (IndexedDB). Export an Excel or JSON backup periodically for safekeeping.<br/>
+        <div style="margin-top:6px;padding:12px;border-radius:var(--radius-control);background:var(--surface-subtle);border:1px solid var(--border);font-size:0.8125rem;color:var(--ink-secondary)">
+          <strong style="color:var(--ink)">EquipTag QR v1.3</strong> — Offline school inventory ledger<br/>
+          All equipment records, photos, QR tags, scanning, and Excel exports stay locally on this device. Export an Excel or JSON backup periodically for safekeeping.<br/>
           <span style="display:block;margin-top:6px;color:var(--ink-muted)">Developed by Robotics and Innovations-Oriented Nexus</span>
         </div>
       </div>
@@ -1525,10 +1543,10 @@
 
     const footer = `
       <button class="btn btn-ghost" type="button" data-close>Cancel</button>
-      <button class="btn btn-gold" id="sSaveBtn" type="button">Save Settings</button>
+      <button class="btn btn-primary" id="sSaveBtn" type="button">Save settings</button>
     `;
 
-    openSheet("Settings & About", body, footer, (bd) => {
+    openSheet("Settings and about", body, footer, (bd) => {
       bd.querySelector("#sSaveBtn").onclick = () => {
         const cur = bd.querySelector("#sCurrency").value;
         state.settings = saveSettings({
@@ -1709,7 +1727,7 @@
               <li><strong>iPad / iPhone Safari:</strong> Tap the <em>Share</em> icon, then choose <em>Add to Home Screen</em>.</li>
             </ol>
           `,
-          `<button class="btn btn-gold" type="button" data-close>Got it</button>`
+          `<button class="btn btn-primary" type="button" data-close>Got it</button>`
         );
       }
     };
