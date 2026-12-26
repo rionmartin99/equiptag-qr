@@ -1,46 +1,48 @@
-/* EquipTag QR — Offline-First Service Worker (v1)
- * Pattern from System Guidebook Ch. 09:
- * - Network-first (no-store) for HTML navigation with cache fallback
- * - Cache-first for static app shell, JS modules, local vendor libs, and icons
- * - cache: "reload" during install precaching so version bumps grab fresh bytes
+/* EquipTag QR — Offline-First Service Worker (v6)
+ * - Network-first (no-store) for HTML, styles.css, and js/*.js so live updates
+ *   never mix old CSS with new HTML/JS, while falling back to cache offline.
+ * - Cache-first for heavy immutable vendor/ libraries and icons/.
  */
 
-const CACHE_NAME = "equiptag-pwa-v5";
-const PRECACHE_URLS = [
+const CACHE_NAME = "equiptag-pwa-v6";
+const APP_SHELL_URLS = [
   "./",
   "./index.html",
-  "./styles.css",
+  "./styles.css?v=6",
   "./manifest.webmanifest",
+  "./js/utils.js?v=6",
+  "./js/trial.js?v=6",
+  "./js/db.js?v=6",
+  "./js/qr.js?v=6",
+  "./js/excel.js?v=6",
+  "./js/analytics.js?v=6",
+  "./js/app.js?v=6"
+];
+const STATIC_URLS = [
   "./vendor/qrcode-generator.js",
   "./vendor/jsqr.js",
   "./vendor/xlsx.full.min.js",
-  "./js/utils.js",
-  "./js/trial.js",
-  "./js/db.js",
-  "./js/qr.js",
-  "./js/excel.js",
-  "./js/analytics.js",
-  "./js/app.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png"
 ];
+const PRECACHE_URLS = [...APP_SHELL_URLS, ...STATIC_URLS];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
-        PRECACHE_URLS.map((url) =>
-          cache
-            .add(new Request(url, { cache: "reload" }))
-            .catch((err) => {
-              console.warn("[SW] Failed to precache:", url, err);
-            })
+    caches.open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_URLS.map((url) =>
+            cache
+              .add(new Request(url, { cache: "reload" }))
+              .catch((err) => console.warn("[SW] Failed to precache:", url, err))
+          )
         )
       )
-    ).then(() => self.skipWaiting())
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -63,28 +65,37 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Ignore non-http(s) and cross-origin requests
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so live updates show immediately
-  if (req.mode === "navigate" || req.destination === "document") {
+  const isNav = req.mode === "navigate" || req.destination === "document";
+  const isAppCode =
+    isNav ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.includes("/js/") ||
+    url.pathname.endsWith("manifest.webmanifest");
+
+  // Network-first for app shell HTML/CSS/JS so CSS & JS never fall out of sync
+  if (isAppCode) {
     event.respondWith(
       fetch(req, { cache: "no-store" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put("./index.html", copy));
+            const key = isNav ? "./index.html" : req;
+            caches.open(CACHE_NAME).then((c) => c.put(key, copy));
           }
           return res;
         })
         .catch(() =>
-          caches.match("./index.html").then((hit) => hit || caches.match("./"))
+          caches.match(req, { ignoreSearch: true }).then((hit) =>
+            hit || (isNav ? caches.match("./index.html").then((h) => h || caches.match("./")) : undefined)
+          )
         )
     );
     return;
   }
 
-  // Cache-first for static scripts, styles, vendor libraries, and icons
+  // Cache-first for heavy vendor libraries and icons
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
